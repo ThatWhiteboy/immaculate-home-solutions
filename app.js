@@ -180,6 +180,20 @@
   }
   function jobsOn(k) { return state.jobs.filter(function (j) { return j.date === k; }); }
 
+  /* ---------- heavy days (overbooking) ----------
+   * Two cleans in a day is normal for Angela — no warning. Three or
+   * more is a heavy day: the day is marked in the month spread and
+   * the week pad, and saving a job that takes a day to 3+ shows a
+   * warning in the day editor. It is only ever a warning — saving is
+   * never blocked. Counts come from the same loaded jobs list the
+   * whole book renders from (ihs_jobs via DB.listJobs). */
+  var HEAVY_DAY_MIN = 3;
+  function isHeavyDay(k) { return jobsOn(k).length >= HEAVY_DAY_MIN; }
+  function heavyBadge(k) {
+    var n = jobsOn(k).length;
+    return n >= HEAVY_DAY_MIN ? '<span class="heavy-badge">' + n + " cleans · heavy day</span>" : "";
+  }
+
   /* ---------- home panel ---------- */
   function renderHome() {
     var s = state.settings || {};
@@ -238,8 +252,9 @@
       return '<span class="job' + (j.status === "done" ? " done" : "") + '">' + esc(time12(j.startTime)) + " " + esc(j.clientName) + "</span>";
     }).join("");
     return '<div class="cell' + (inMonth ? "" : " out") + (k === todayKey() ? " today" : "") +
+      (isHeavyDay(k) ? " heavy" : "") +
       (k === state.selectedDay ? " selected" : "") + '" data-day="' + k + '">' +
-      '<span class="dnum">' + d.getDate() + "</span>" + (hol ? '<span class="holiday">' + esc(hol) + "</span>" : "") + jobs + "</div>";
+      '<span class="dnum">' + d.getDate() + "</span>" + heavyBadge(k) + (hol ? '<span class="holiday">' + esc(hol) + "</span>" : "") + jobs + "</div>";
   }
   function renderMonth() {
     var c = state.monthCursor;
@@ -279,6 +294,12 @@
     var k = state.selectedDay;
     $("#day-editor-title").textContent = pretty(k);
     var jobs = jobsOn(k);
+    var warn = $("#heavy-day-warning");
+    if (jobs.length >= HEAVY_DAY_MIN) {
+      warn.textContent = "That's " + jobs.length + " cleans on " +
+        pretty(k, { weekday: "long", month: "long", day: "numeric" }) + " — a heavy day.";
+      warn.hidden = false;
+    } else { warn.hidden = true; warn.textContent = ""; }
     $("#day-jobs").innerHTML = jobs.length ? jobs.map(jobLine).join("") : '<p class="empty">Nothing written in for this day yet.</p>';
     bindJobLines($("#day-jobs"));
     $("#job-client-select").innerHTML = '<option value="">— just a name —</option>' + state.clients.map(function (c) {
@@ -323,7 +344,19 @@
       notes: f.get("notes") || "", sortOrder: state.editingJob ? state.editingJob.sortOrder : jobsOn(f.get("date")).length };
     if (state.editingJob) job.id = state.editingJob.id;
     state.selectedDay = job.date;
-    DB.saveJob(job).then(function () { $("#job-form").hidden = true; refreshBook(); });
+    DB.saveJob(job).then(function () {
+      $("#job-form").hidden = true;
+      return refreshBook();
+    }).then(function () {
+      /* Save-time heavy-day warning: the save went through either way;
+       * if this day now holds 3+ cleans, the day editor's warning
+       * banner (rendered by renderDayEditor) is showing — bring it
+       * into view so she can't miss it. Never a block. */
+      if (isHeavyDay(job.date)) {
+        var w = $("#heavy-day-warning");
+        if (w) w.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    });
   });
   $("#pad-photo-input").addEventListener("change", function (e) {
     var file = e.target.files[0]; if (!file) return;
@@ -352,7 +385,7 @@
     for (var i = 0; i < 7; i++) {
       var d = addDays(start, i), k = key(d), jobs = jobsOn(k);
       html += '<div class="pad-day"><h3>' + pretty(k, { weekday: "long", month: "short", day: "numeric" }) +
-        (k === todayKey() ? " · today" : "") + "</h3>" +
+        (k === todayKey() ? " · today" : "") + heavyBadge(k) + "</h3>" +
         (jobs.length ? jobs.map(function (j) {
           return '<div class="job-line" data-job="' + j.id + '"><span>' + esc(time12(j.startTime)) + '</span><span class="hand">' +
             esc(j.clientName) + (j.tasks ? " — " + esc(j.tasks) : "") + '</span><span class="meta">' + esc(j.address || "") + "</span></div>";

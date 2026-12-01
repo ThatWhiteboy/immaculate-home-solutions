@@ -109,6 +109,13 @@ input[type="radio"] { width: auto; display: inline; }
 .cell .job { font-family: 'Kalam', cursive; color: var(--pencil); font-size: .86rem; line-height: 1.25; display: block; margin-top: 2px; overflow-wrap: anywhere; }
 .cell .job.done { text-decoration: line-through; opacity: .6; }
 .folio { text-align: center; color: var(--dim); font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; margin: 6px 0 0; }
+
+/* heavy days (3+ cleans — two is normal, three is the line) */
+.cell.heavy { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+.heavy-badge { display: inline-block; background: var(--text); color: #000; border-radius: 10px; padding: 0 6px; font-size: .58rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin-left: 4px; vertical-align: middle; }
+.pad-day .heavy-badge { font-size: .68rem; padding: 1px 8px; }
+.heavy-warning { border: 1px solid var(--text); background: var(--surface2); border-radius: 10px; padding: 10px 14px; font-weight: 600; margin: 8px 0; }
+.heavy-warning[hidden] { display: none; }
 @media (max-width: 560px) { .cell { min-height: 74px; } .cell .job { font-size: .74rem; } }
 
 /* day editor / lists */
