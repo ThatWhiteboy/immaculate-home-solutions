@@ -180,6 +180,32 @@
   }
   function jobsOn(k) { return state.jobs.filter(function (j) { return j.date === k; }); }
 
+  /* ---------- client colors ----------
+   * Each person in the client book gets their own color, assigned by
+   * their place in the client list (which loads in a fixed order), and
+   * their name shows in that color everywhere in the book — month
+   * spread, day editor, week pad, night-before brief, client book —
+   * so Angela can spot people at a glance. A job not linked to a
+   * client falls back to matching by name; an unmatched name keeps
+   * the normal ink color. */
+  var CLIENT_COLORS = ["#ff8a80", "#ffb74d", "#ffd54f", "#aed581", "#4dd0e1", "#64b5f6",
+    "#ba68c8", "#f06292", "#e6ee9c", "#81d4fa", "#ffe082", "#b39ddb",
+    "#ffccbc", "#c5e1a5", "#f48fb1", "#9fa8da"];
+  function clientColorIdx(id, name) {
+    var idx = -1;
+    if (id) idx = state.clients.findIndex(function (c) { return c.id === id; });
+    if (idx < 0 && name) idx = state.clients.findIndex(function (c) { return c.name === name; });
+    return idx;
+  }
+  function coloredJobName(j) {
+    var idx = clientColorIdx(j.clientId, j.clientName), name = esc(j.clientName);
+    return idx >= 0 ? '<span style="color:' + CLIENT_COLORS[idx % CLIENT_COLORS.length] + '">' + name + "</span>" : name;
+  }
+  function coloredClientName(c) {
+    var idx = clientColorIdx(c.id, c.name), name = esc(c.name);
+    return idx >= 0 ? '<span style="color:' + CLIENT_COLORS[idx % CLIENT_COLORS.length] + '">' + name + "</span>" : name;
+  }
+
   /* ---------- heavy days (overbooking) ----------
    * Two cleans in a day is normal for Angela — no warning. Three or
    * more is a heavy day: the day is marked in the month spread and
@@ -217,7 +243,7 @@
   }
   function jobLine(j) {
     return '<div class="job-line" data-job="' + j.id + '"><span>' + esc(time12(j.startTime)) + '</span>' +
-      '<span class="hand">' + esc(j.clientName) + '</span><span class="meta">' + esc(j.cleanType || "regular") +
+      '<span class="hand">' + coloredJobName(j) + '</span><span class="meta">' + esc(j.cleanType || "regular") +
       (j.address ? " · " + esc(j.address) : "") + '</span>' +
       '<button class="btn small check" data-check="' + j.id + '">' + (j.status === "done" ? "✓ Done" : "Mark done") + "</button></div>";
   }
@@ -249,7 +275,7 @@
   function cellHTML(d, cursor) {
     var k = key(d), inMonth = d.getMonth() === cursor.getMonth(), hol = holiday(k);
     var jobs = jobsOn(k).map(function (j) {
-      return '<span class="job' + (j.status === "done" ? " done" : "") + '">' + esc(time12(j.startTime)) + " " + esc(j.clientName) + "</span>";
+      return '<span class="job' + (j.status === "done" ? " done" : "") + '">' + esc(time12(j.startTime)) + " " + coloredJobName(j) + "</span>";
     }).join("");
     return '<div class="cell' + (inMonth ? "" : " out") + (k === todayKey() ? " today" : "") +
       (isHeavyDay(k) ? " heavy" : "") +
@@ -388,7 +414,7 @@
         (k === todayKey() ? " · today" : "") + heavyBadge(k) + "</h3>" +
         (jobs.length ? jobs.map(function (j) {
           return '<div class="job-line" data-job="' + j.id + '"><span>' + esc(time12(j.startTime)) + '</span><span class="hand">' +
-            esc(j.clientName) + (j.tasks ? " — " + esc(j.tasks) : "") + '</span><span class="meta">' + esc(j.address || "") + "</span></div>";
+            coloredJobName(j) + (j.tasks ? " — " + esc(j.tasks) : "") + '</span><span class="meta">' + esc(j.address || "") + "</span></div>";
         }).join("") : '<p class="dim">— nothing written —</p>') + "</div>";
     }
     $("#pad-days").innerHTML = html;
@@ -410,7 +436,7 @@
     var tk = tomorrowKey(), jobs = jobsOn(tk);
     $("#brief-title").textContent = "Tomorrow — " + pretty(tk);
     $("#brief-jobs").innerHTML = jobs.length ? jobs.map(function (j, i) {
-      return '<div class="item"><h4>' + (i + 1) + ". " + esc(time12(j.startTime)) + " — " + esc(j.clientName) + "</h4>" +
+      return '<div class="item"><h4>' + (i + 1) + ". " + esc(time12(j.startTime)) + " — " + coloredJobName(j) + "</h4>" +
         "<p>" + esc(j.cleanType || "regular") + " clean" + (j.address ? " · " + esc(j.address) : "") + "</p>" +
         (j.tasks ? "<p>Tasks: " + esc(j.tasks) + "</p>" : "") +
         (j.packList ? "<p>Pack: " + esc(j.packList) + "</p>" : "") +
@@ -459,7 +485,7 @@
   function renderClients() {
     parkClientForm();
     $("#client-list").innerHTML = state.clients.length ? state.clients.map(function (c) {
-      return '<div class="item" data-client-card="' + c.id + '"><h4>' + esc(c.name) + "</h4><p>" +
+      return '<div class="item" data-client-card="' + c.id + '"><h4>' + coloredClientName(c) + "</h4><p>" +
         [c.address, c.phone, c.email].filter(Boolean).map(esc).join(" · ") + "</p>" +
         (c.notes ? "<p>" + esc(c.notes) + "</p>" : "") +
         '<div class="actions"><button class="btn small" data-edit-client="' + c.id + '">✎ Edit</button></div></div>';
