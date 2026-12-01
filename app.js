@@ -452,9 +452,14 @@
   }
 
   /* ---------- clients ---------- */
+  function parkClientForm() {
+    var f = $("#client-form"), list = $("#client-list");
+    if (f && list && list.contains(f)) $("#add-client-btn").insertAdjacentElement("afterend", f);
+  }
   function renderClients() {
+    parkClientForm();
     $("#client-list").innerHTML = state.clients.length ? state.clients.map(function (c) {
-      return '<div class="item"><h4>' + esc(c.name) + "</h4><p>" +
+      return '<div class="item" data-client-card="' + c.id + '"><h4>' + esc(c.name) + "</h4><p>" +
         [c.address, c.phone, c.email].filter(Boolean).map(esc).join(" · ") + "</p>" +
         (c.notes ? "<p>" + esc(c.notes) + "</p>" : "") +
         '<div class="actions"><button class="btn small" data-edit-client="' + c.id + '">✎ Edit</button></div></div>';
@@ -468,11 +473,19 @@
   $("#add-client-btn").addEventListener("click", function () { openClientForm(null); });
   function openClientForm(c) {
     state.editingClient = c;
-    var f = $("#client-form"); f.hidden = false; f.reset();
+    var f = $("#client-form"); f.reset();
     $("#client-form-title").textContent = c ? "Edit client" : "Add a client";
     $("#client-delete").hidden = !c;
     if (c) ["name", "phone", "email", "address", "referredBy", "entryNotes", "pets", "preferences", "notes"]
       .forEach(function (n) { if (f.elements[n]) f.elements[n].value = c[n] || ""; });
+    if (c) {
+      var card = $('#client-list [data-client-card="' + c.id + '"]');
+      if (card) card.appendChild(f); else parkClientForm();
+    } else {
+      parkClientForm();
+    }
+    f.hidden = false;
+    f.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
   $("#client-cancel").addEventListener("click", function () { $("#client-form").hidden = true; });
   $("#client-delete").addEventListener("click", function () {
