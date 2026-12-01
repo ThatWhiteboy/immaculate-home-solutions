@@ -188,9 +188,9 @@
    * so Angela can spot people at a glance. A job not linked to a
    * client falls back to matching by name; an unmatched name keeps
    * the normal ink color. */
-  var CLIENT_COLORS = ["#ff8a80", "#ffb74d", "#ffd54f", "#aed581", "#4dd0e1", "#64b5f6",
-    "#ba68c8", "#f06292", "#e6ee9c", "#81d4fa", "#ffe082", "#b39ddb",
-    "#ffccbc", "#c5e1a5", "#f48fb1", "#9fa8da"];
+  var CLIENT_COLORS = ["#ff8a80", "#ffb74d", "#ffd54f", "#aed581", "#ba68c8", "#4dd0e1",
+    "#f06292", "#ff7043", "#64b5f6", "#e6ee9c", "#b39ddb", "#81c784",
+    "#ffccbc", "#f48fb1", "#a1887f", "#fff59d"];
   function clientColorIdx(id, name) {
     var idx = -1;
     if (id) idx = state.clients.findIndex(function (c) { return c.id === id; });
