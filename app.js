@@ -342,6 +342,10 @@
     }).catch(function () {});
   }
   $("#add-job-btn").addEventListener("click", function () { openJobForm(null); });
+  $("#job-client-select").addEventListener("change", function () {
+    var c = state.clients.filter(function (x) { return x.id === +this.value; })[0];
+    if (c) $("#job-form").elements.clientName.value = c.name;
+  });
   function openJobForm(job) {
     state.editingJob = job;
     var f = $("#job-form"); f.hidden = false;
