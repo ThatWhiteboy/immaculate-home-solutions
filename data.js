@@ -20,6 +20,7 @@
   var LS_STATE = "ihs-local-state-v1";
   var LS_SESSION = "ihs-sb-session-v1";
   var LS_LOCAL_CODE = "ihs-local-passcode-v1";
+  var OWNER_EMAIL = "avillalobos@myyahoo.com"; // Angela's login email (her PIN is her password)
 
   /* ---------- field maps (camelCase <-> snake_case) ---------- */
   var MAP = {
@@ -247,6 +248,25 @@
           options: { emailRedirectTo: location.origin + location.pathname } }) })
         .then(function (r) { if (!r.ok) return r.text().then(function (t) {
           throw new Error("Sign-in link failed (" + r.status + "): " + t); }); });
+    },
+    /* PIN sign-in: Angela's PIN is her account password (set on the
+       server). The PIN is only ever typed by her — never stored in code.
+       On success this stores the session exactly like a magic-link
+       return, so the book loads through the same path. */
+    signInWithPin: function (pin) {
+      if (MODE === "local") return Promise.resolve();
+      return fetch(SB + "/auth/v1/token?grant_type=password", { method: "POST",
+        headers: { "apikey": KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ email: OWNER_EMAIL, password: String(pin) }) })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            if (!r.ok || !j.access_token) {
+              throw new Error((j && (j.error_description || j.msg)) || ("PIN sign-in failed (" + r.status + ")"));
+            }
+            setSession({ access_token: j.access_token, refresh_token: j.refresh_token,
+                         expires_at: Date.now() + (parseInt(j.expires_in || "3600", 10) * 1000) });
+          });
+        });
     },
     signOut: function () { setSession(null); return Promise.resolve(); },
 

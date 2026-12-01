@@ -112,6 +112,15 @@
     }
     openBook();
   }
+  $("#pin-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var pin = new FormData(e.target).get("pin");
+    $("#pin-result").textContent = "Opening your book…";
+    DB.signInWithPin(pin).then(function () {
+      $("#pin-result").textContent = "";
+      openBook();
+    }).catch(function () { $("#pin-result").textContent = "That PIN didn't match — try again."; });
+  });
   $("#magic-form").addEventListener("submit", function (e) {
     e.preventDefault();
     var email = new FormData(e.target).get("email");

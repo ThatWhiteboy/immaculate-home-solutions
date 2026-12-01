@@ -163,10 +163,16 @@
     <div class="card narrow">
       <h1>Angela&rsquo;s book</h1>
       <div id="login-supabase" hidden>
-        <p class="dim">This side is private — just for Angela. Enter your email and we&rsquo;ll send you a sign-in link. Tap it and your book opens.</p>
+        <p class="dim">This side is private — just for Angela. Type your PIN and your book opens.</p>
+        <form id="pin-form">
+          <label>Your PIN<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="current-password"></label>
+          <button class="btn primary" type="submit">Open my book</button>
+          <p id="pin-result" class="result" role="status"></p>
+        </form>
+        <p class="dim">Or, if you&rsquo;d rather, we can email you a sign-in link instead:</p>
         <form id="magic-form">
           <label>Your email<input name="email" type="email" required autocomplete="email"></label>
-          <button class="btn primary" type="submit">Email me my sign-in link</button>
+          <button class="btn" type="submit">Email me my sign-in link</button>
           <p id="magic-result" class="result" role="status"></p>
         </form>
       </div>
