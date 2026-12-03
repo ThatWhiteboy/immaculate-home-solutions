@@ -181,29 +181,73 @@
   function jobsOn(k) { return state.jobs.filter(function (j) { return j.date === k; }); }
 
   /* ---------- client colors ----------
-   * Each person in the client book gets their own color, assigned by
-   * their place in the client list (which loads in a fixed order), and
-   * their name shows in that color everywhere in the book — month
-   * spread, day editor, week pad, night-before brief, client book —
-   * so Angela can spot people at a glance. A job not linked to a
-   * client falls back to matching by name; an unmatched name keeps
-   * the normal ink color. */
-  var CLIENT_COLORS = ["#ff8a80", "#ffb74d", "#ffd54f", "#aed581", "#ba68c8", "#4dd0e1",
-    "#f06292", "#ff7043", "#64b5f6", "#e6ee9c", "#b39ddb", "#81c784",
-    "#ffccbc", "#f48fb1", "#a1887f", "#fff59d"];
+   * Each person in the client book gets their own color, and their
+   * name shows in that color everywhere in the book — month spread,
+   * day editor, week pad, night-before brief, client book — so
+   * Angela can spot people at a glance. Colors are pinned BY NAME
+   * (not by list position, so they can never shuffle when the client
+   * list changes): every known client has a fixed color chosen to be
+   * clearly different from every other client's, on the black page.
+   * The pairs Angela flagged as too close are pinned to opposite
+   * sides of the color wheel: Nicole is cyan, Jen is orange;
+   * LaDonna is magenta, Hope is green. A name not in the map (a
+   * brand-new client) falls back to the palette by list position;
+   * an unmatched job name keeps the normal ink color. */
+  var CLIENT_COLOR_BY_NAME = {
+    "sharon goodman": "#90caf9", "mom": "#90caf9",
+    "tammy mccoy": "#76ff03", "tammy": "#76ff03",
+    "jen": "#ff9100", "jennifer dykshorn": "#ff9100",
+    "patty": "#ff5252",
+    "nicole": "#00e5ff", "nicole v": "#00e5ff", "nicole vorderberg": "#00e5ff",
+    "nichole": "#ba68c8",
+    "hope": "#00e676",
+    "ladonna": "#d500f9",
+    "donna": "#448aff",
+    "allison": "#ff9e80",
+    "thomas": "#ffd740",
+    "kerri": "#7c4dff",
+    "joe": "#ff4081",
+    "sandy": "#ff80ab",
+    "amanda": "#ffea00",
+    "karen": "#eceff1"
+  };
+  var CLIENT_COLORS = ["#ff5252", "#00e5ff", "#ffea00", "#d500f9", "#00e676", "#ff9100",
+    "#448aff", "#76ff03", "#7c4dff", "#ff4081", "#90caf9", "#ffd740",
+    "#ff80ab", "#1de9b6", "#eceff1", "#ba68c8"];
+  function nameColor(name) {
+    if (!name) return null;
+    var k = String(name).toLowerCase().replace(/\s+/g, " ").trim();
+    if (CLIENT_COLOR_BY_NAME[k]) return CLIENT_COLOR_BY_NAME[k];
+    for (var key in CLIENT_COLOR_BY_NAME) {
+      if (k.indexOf(key + " ") === 0 || key.indexOf(k + " ") === 0) return CLIENT_COLOR_BY_NAME[key];
+    }
+    return null;
+  }
   function clientColorIdx(id, name) {
     var idx = -1;
     if (id) idx = state.clients.findIndex(function (c) { return c.id === id; });
     if (idx < 0 && name) idx = state.clients.findIndex(function (c) { return c.name === name; });
     return idx;
   }
+  function clientColor(id, name) {
+    var c = null;
+    if (id) {
+      var linked = null;
+      for (var i = 0; i < state.clients.length; i++) if (state.clients[i].id === id) linked = state.clients[i];
+      if (linked) c = nameColor(linked.name);
+    }
+    if (!c) c = nameColor(name);
+    if (c) return c;
+    var idx = clientColorIdx(id, name);
+    return idx >= 0 ? CLIENT_COLORS[idx % CLIENT_COLORS.length] : null;
+  }
   function coloredJobName(j) {
-    var idx = clientColorIdx(j.clientId, j.clientName), name = esc(j.clientName);
-    return idx >= 0 ? '<span style="color:' + CLIENT_COLORS[idx % CLIENT_COLORS.length] + '">' + name + "</span>" : name;
+    var col = clientColor(j.clientId, j.clientName), name = esc(j.clientName);
+    return col ? '<span style="color:' + col + '">' + name + "</span>" : name;
   }
   function coloredClientName(c) {
-    var idx = clientColorIdx(c.id, c.name), name = esc(c.name);
-    return idx >= 0 ? '<span style="color:' + CLIENT_COLORS[idx % CLIENT_COLORS.length] + '">' + name + "</span>" : name;
+    var col = clientColor(c.id, c.name), name = esc(c.name);
+    return col ? '<span style="color:' + col + '">' + name + "</span>" : name;
   }
 
   /* ---------- heavy days (overbooking) ----------
