@@ -386,9 +386,21 @@
     }).catch(function () {});
   }
   $("#add-job-btn").addEventListener("click", function () { openJobForm(null); });
+  function fillFromClient(c) {
+    var f = $("#job-form");
+    f.elements.clientName.value = c.name;
+    if (c.address) f.elements.address.value = c.address;
+    if (f.elements.clientId) f.elements.clientId.value = c.id;
+  }
   $("#job-client-select").addEventListener("change", function () {
     var c = state.clients.filter(function (x) { return x.id === +this.value; })[0];
-    if (c) $("#job-form").elements.clientName.value = c.name;
+    if (c) fillFromClient(c);
+  });
+  $("#job-form").elements.clientName.addEventListener("change", function () {
+    var typed = this.value.trim().toLowerCase();
+    if (!typed) return;
+    var c = state.clients.filter(function (x) { return x.name.trim().toLowerCase() === typed; })[0];
+    if (c) fillFromClient(c);
   });
   function openJobForm(job) {
     state.editingJob = job;
@@ -419,6 +431,18 @@
     if (state.editingJob) job.id = state.editingJob.id;
     state.selectedDay = job.date;
     DB.saveJob(job).then(function () {
+      /* If she typed an address for a client whose book entry has
+       * none yet, put it in the book for her — she only ever types
+       * it once, and the book fills it in from then on. */
+      if (job.clientId && job.address) {
+        var c = state.clients.filter(function (x) { return x.id === job.clientId; })[0];
+        if (c && !c.address) {
+          var upd = {}; Object.keys(c).forEach(function (k) { upd[k] = c[k]; });
+          upd.address = job.address;
+          return DB.saveClient(upd);
+        }
+      }
+    }).then(function () {
       $("#job-form").hidden = true;
       return refreshBook();
     }).then(function () {
