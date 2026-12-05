@@ -286,9 +286,11 @@
     $("#home-today").innerHTML = t.length ? t.map(jobLine).join("") : '<p class="empty">Nothing in the book for today.</p>';
     bindJobLines($("#home-today"));
   }
+  function typeLabel(t) { t = t || "regular"; return t === "specialty" ? "specialty areas" : t; }
+  function typeText(t) { t = t || "regular"; return t === "specialty" ? "specialty areas" : t + " clean"; }
   function jobLine(j) {
     return '<div class="job-line" data-job="' + j.id + '"><span>' + esc(time12(j.startTime)) + '</span>' +
-      '<span class="hand">' + coloredJobName(j) + '</span><span class="meta">' + esc(j.cleanType || "regular") +
+      '<span class="hand">' + coloredJobName(j) + '</span><span class="meta">' + esc(typeLabel(j.cleanType)) +
       (j.address ? " · " + esc(j.address) : "") + '</span>' +
       '<button class="btn small check" data-check="' + j.id + '">' + (j.status === "done" ? "✓ Done" : "Mark done") + "</button></div>";
   }
@@ -510,7 +512,7 @@
     $("#brief-title").textContent = "Tomorrow — " + pretty(tk);
     $("#brief-jobs").innerHTML = jobs.length ? jobs.map(function (j, i) {
       return '<div class="item"><h4>' + (i + 1) + ". " + esc(time12(j.startTime)) + " — " + coloredJobName(j) + "</h4>" +
-        "<p>" + esc(j.cleanType || "regular") + " clean" + (j.address ? " · " + esc(j.address) : "") + "</p>" +
+        "<p>" + esc(typeText(j.cleanType)) + (j.address ? " · " + esc(j.address) : "") + "</p>" +
         (j.tasks ? "<p>Tasks: " + esc(j.tasks) + "</p>" : "") +
         (j.packList ? "<p>Pack: " + esc(j.packList) + "</p>" : "") +
         (j.notes ? "<p>" + esc(j.notes) + "</p>" : "") + "</div>";
