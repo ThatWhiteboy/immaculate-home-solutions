@@ -203,6 +203,7 @@
     "hope": "#00e676",
     "ladonna": "#d500f9",
     "donna": "#448aff",
+    "doug schmidtz": "#1de9b6", "doug": "#1de9b6",
     "allison": "#ff9e80",
     "thomas": "#ffd740",
     "kerri": "#7c4dff",
