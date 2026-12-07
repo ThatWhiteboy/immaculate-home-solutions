@@ -227,15 +227,16 @@
         <div class="spine" aria-hidden="true"></div>
         <div class="page page-right"><div class="day-names" id="names-right"></div><div id="cells-right"></div><p class="folio">Right page</p></div>
       </div>
+      <div id="day-editor-backdrop" hidden></div>
       <div class="card" id="day-editor">
+        <button class="btn small day-editor-close" id="day-editor-close" type="button">✕ Close</button>
         <h3 id="day-editor-title">Pick a day</h3>
         <p id="heavy-day-warning" class="heavy-warning" role="alert" hidden></p>
         <div id="day-jobs"></div>
         <button class="btn" id="add-job-btn">+ Write in a job</button>
         <form id="job-form" hidden>
           <h4 id="job-form-title">Job</h4>
-          <label>Client name<input name="clientName" required></label>
-          <label>Client (from your book — fills in the name and address for you)<select name="clientId" id="job-client-select"><option value="">— just a name —</option></select></label>
+          <label>Client (from your book — fills in the name and address for you)<select name="clientId" id="job-client-select" required><option value="">— pick a client —</option></select></label>
           <label>Date<input name="date" type="date" required></label>
           <label>Start time<input name="startTime" type="time" value="09:00"></label>
           <label>Minutes long<input name="durationMins" type="number" value="120" min="15" step="15"></label>

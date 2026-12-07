@@ -118,6 +118,16 @@ input[type="radio"] { width: auto; display: inline; }
 .heavy-warning[hidden] { display: none; }
 @media (max-width: 560px) { .cell { min-height: 74px; } .cell .job { font-size: .74rem; } }
 
+/* day editor as a pop-up sheet: tap a day in the month spread and
+ * the editor opens on screen, no scrolling down to find it */
+#day-editor-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.62); z-index: 60; }
+#day-editor-backdrop[hidden] { display: none; }
+#day-editor.sheet-open { position: fixed; z-index: 61; left: 10px; right: 10px; top: 3vh; max-height: 94vh; overflow-y: auto; margin: 0; box-shadow: 0 18px 50px rgba(0,0,0,.6); }
+@media (min-width: 760px) { #day-editor.sheet-open { left: 50%; right: auto; width: 720px; transform: translateX(-50%); } }
+.day-editor-close { display: none; }
+#day-editor.sheet-open .day-editor-close { display: inline-block; float: right; }
+body.sheet-lock { overflow: hidden; }
+
 /* day editor / lists */
 .job-line { display: flex; gap: 10px; align-items: baseline; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; margin: 6px 0; cursor: pointer; background: #0a0a0a; }
 .job-line .hand { font-family: 'Kalam', cursive; color: var(--pencil); font-size: 1.05rem; }

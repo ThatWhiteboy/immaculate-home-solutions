@@ -341,7 +341,7 @@
       return '<div class="week-row">' + w.slice(4).map(function (d) { return cellHTML(d, c); }).join("") + "</div>"; }).join("");
     $$("#month-spread .cell").forEach(function (el) {
       el.addEventListener("click", function () {
-        state.selectedDay = el.getAttribute("data-day"); renderMonth(); renderDayEditor();
+        state.selectedDay = el.getAttribute("data-day"); renderMonth(); renderDayEditor(); openDaySheet();
       });
     });
     renderDayEditor();
@@ -375,7 +375,7 @@
     } else { warn.hidden = true; warn.textContent = ""; }
     $("#day-jobs").innerHTML = jobs.length ? jobs.map(jobLine).join("") : '<p class="empty">Nothing written in for this day yet.</p>';
     bindJobLines($("#day-jobs"));
-    $("#job-client-select").innerHTML = '<option value="">— just a name —</option>' + state.clients.map(function (c) {
+    $("#job-client-select").innerHTML = '<option value="">— pick a client —</option>' + state.clients.map(function (c) {
       return '<option value="' + c.id + '">' + esc(c.name) + "</option>"; }).join("");
     DB.listPadPhotos(k).then(function (photos) {
       $("#pad-photo-list").innerHTML = photos.map(function (p) {
@@ -388,21 +388,33 @@
       });
     }).catch(function () {});
   }
+  /* The day editor card sits under the month spread; tapping a day
+   * pops it up as an on-screen sheet so she never has to scroll
+   * down the page to find it. Same card, same fields — only where
+   * it appears changes. */
+  function openDaySheet() {
+    var ed = $("#day-editor");
+    ed.classList.add("sheet-open");
+    ed.scrollTop = 0;
+    $("#day-editor-backdrop").hidden = false;
+    document.body.classList.add("sheet-lock");
+  }
+  function closeDaySheet() {
+    $("#day-editor").classList.remove("sheet-open");
+    $("#day-editor-backdrop").hidden = true;
+    document.body.classList.remove("sheet-lock");
+  }
+  $("#day-editor-close").addEventListener("click", closeDaySheet);
+  $("#day-editor-backdrop").addEventListener("click", closeDaySheet);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDaySheet(); });
   $("#add-job-btn").addEventListener("click", function () { openJobForm(null); });
   function fillFromClient(c) {
     var f = $("#job-form");
-    f.elements.clientName.value = c.name;
     if (c.address) f.elements.address.value = c.address;
     if (f.elements.clientId) f.elements.clientId.value = c.id;
   }
   $("#job-client-select").addEventListener("change", function () {
     var c = state.clients.filter(function (x) { return x.id === +this.value; })[0];
-    if (c) fillFromClient(c);
-  });
-  $("#job-form").elements.clientName.addEventListener("change", function () {
-    var typed = this.value.trim().toLowerCase();
-    if (!typed) return;
-    var c = state.clients.filter(function (x) { return x.name.trim().toLowerCase() === typed; })[0];
     if (c) fillFromClient(c);
   });
   function openJobForm(job) {
@@ -412,7 +424,7 @@
     $("#job-delete").hidden = !job;
     f.reset();
     if (job) {
-      ["clientName", "date", "startTime", "durationMins", "cleanType", "address", "tasks", "packList", "recurring", "status", "notes"]
+      ["date", "startTime", "durationMins", "cleanType", "address", "tasks", "packList", "recurring", "status", "notes"]
         .forEach(function (n) { if (f.elements[n]) f.elements[n].value = job[n] == null ? "" : job[n]; });
       f.elements.clientId.value = job.clientId || "";
     } else { f.elements.date.value = state.selectedDay; f.elements.startTime.value = "09:00"; f.elements.durationMins.value = 120; }
@@ -426,7 +438,11 @@
   $("#job-form").addEventListener("submit", function (e) {
     e.preventDefault();
     var f = new FormData(e.target);
-    var job = { clientName: f.get("clientName"), clientId: f.get("clientId") ? +f.get("clientId") : null,
+    /* The saved name comes from the client she picked from her
+     * book — there is no typed name box anymore. Editing an older
+     * job that isn't tied to a book client keeps the name it has. */
+    var pickedClient = state.clients.filter(function (x) { return x.id === +f.get("clientId"); })[0];
+    var job = { clientName: pickedClient ? pickedClient.name : (state.editingJob ? state.editingJob.clientName : ""), clientId: f.get("clientId") ? +f.get("clientId") : null,
       date: f.get("date"), startTime: f.get("startTime"), durationMins: +f.get("durationMins") || 120,
       cleanType: f.get("cleanType"), address: f.get("address") || "", tasks: f.get("tasks") || "",
       packList: f.get("packList") || "", recurring: f.get("recurring"), status: f.get("status"),
