@@ -128,6 +128,14 @@ input[type="radio"] { width: auto; display: inline; }
 #day-editor.sheet-open .day-editor-close { display: inline-block; float: right; }
 body.sheet-lock { overflow: hidden; }
 
+/* floating month arrows: stay pinned to the bottom corners of the
+ * screen in the month view so she can flip months without scrolling
+ * back up to the top buttons; they live inside the month panel, so
+ * they hide with it, and sit below the day sheet (z 60/61) */
+.month-float { position: fixed; bottom: 20px; z-index: 40; width: 54px; height: 54px; border-radius: 50%; font-size: 1.35rem; line-height: 1; padding: 0; box-shadow: 0 10px 26px rgba(0,0,0,.55); }
+.month-float-prev { left: 16px; }
+.month-float-next { right: 16px; }
+
 /* day editor / lists */
 .job-line { display: flex; gap: 10px; align-items: baseline; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; margin: 6px 0; cursor: pointer; background: #0a0a0a; }
 .job-line .hand { font-family: 'Kalam', cursive; color: var(--pencil); font-size: 1.05rem; }

@@ -1,7 +1,7 @@
 /* Immaculate Home Solutions — service worker.
  * Cache-first for the app shell so the book opens fast and offline;
  * network always wins for Supabase (data + auth) — never cached. */
-var CACHE = "ihs-shell-v14";
+var CACHE = "ihs-shell-v15";
 var SHELL = ["./", "index.html", "style.css", "config.js", "seed-data.js",
              "data.js", "app.js", "manifest.json", "icon.svg",
              "icon-192.png", "icon-512.png"];

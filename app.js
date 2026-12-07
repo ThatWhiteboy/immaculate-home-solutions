@@ -346,8 +346,17 @@
     });
     renderDayEditor();
   }
-  $("#month-prev").addEventListener("click", function () { state.monthCursor = new Date(state.monthCursor.getFullYear(), state.monthCursor.getMonth() - 1, 1); renderMonth(); });
-  $("#month-next").addEventListener("click", function () { state.monthCursor = new Date(state.monthCursor.getFullYear(), state.monthCursor.getMonth() + 1, 1); renderMonth(); });
+  /* One month-change path for every control: the top buttons, the
+   * floating arrows, and the swipe all land here, so they can never
+   * disagree about where "next month" goes. */
+  function shiftMonth(delta) {
+    state.monthCursor = new Date(state.monthCursor.getFullYear(), state.monthCursor.getMonth() + delta, 1);
+    renderMonth();
+  }
+  $("#month-prev").addEventListener("click", function () { shiftMonth(-1); });
+  $("#month-next").addEventListener("click", function () { shiftMonth(1); });
+  $("#month-prev-float").addEventListener("click", function () { shiftMonth(-1); });
+  $("#month-next-float").addEventListener("click", function () { shiftMonth(1); });
   (function swipe() {
     var el = $("#month-spread"), x = null, y = null;
     el.addEventListener("touchstart", function (e) { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
@@ -355,8 +364,7 @@
       if (x === null) return;
       var dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
       if (Math.abs(dx) >= 64 && Math.abs(dx) > Math.abs(dy) * 1.6) {
-        state.monthCursor = new Date(state.monthCursor.getFullYear(), state.monthCursor.getMonth() + (dx < 0 ? 1 : -1), 1);
-        renderMonth();
+        shiftMonth(dx < 0 ? 1 : -1);
       }
       x = null;
     }, { passive: true });
